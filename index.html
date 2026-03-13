@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>BusTracker Pro - Real-Time Bus Management System</title>
+
+<!-- Ola Maps Web SDK -->
+<script src="https://cdn.jsdelivr.net/npm/olamaps-web-sdk@latest/dist/olamaps-web-sdk.umd.js"></script>
+
+<!-- Add Punjabi font support -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@300;400;500;600;700&family=Noto+Sans+Devanagari:wght@300;400;500;600;700&family=Noto+Sans+Gurmukhi:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- CSS -->
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <aside id="sidebar">
+    <div class="brand">
+      <div class="logo">🚌</div>
+      <div class="name" data-translate="appName">BusTracker Pro</div>
+    </div>
+    <div class="lang-inline">
+      <button class="chip active" data-lang="en" data-translate="langEn">EN</button>
+      <button class="chip" data-lang="hi" data-translate="langHi">हिंदी</button>
+      <button class="chip" data-lang="pa" data-translate="langPa">ਪੰਜਾਬੀ</button>
+    </div>
+    <nav>
+      <a class="nav-card active" data-target="role"><div class="nav-icon">🏷️</div><div class="nav-text" data-translate="selectRole">Select Your Role</div></a>
+      <a class="nav-card" data-target="driver"><div class="nav-icon">🚌</div><div class="nav-text" data-translate="driver">Driver/Conductor</div></a>
+      <a class="nav-card" data-target="passenger"><div class="nav-icon">👥</div><div class="nav-text" data-translate="passenger">Passenger</div></a>
+      <a class="nav-card" data-target="admin"><div class="nav-icon">⚙️</div><div class="nav-text" data-translate="admin">Admin Dashboard</div></a>
+      <a class="nav-card" data-target="home"><div class="nav-icon">🏠</div><div class="nav-text" data-translate="home">Home</div></a>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="connection-status" id="connectionStatus">
+        <div class="live-dot"></div>
+        <span data-translate="backendConnected">Backend Connected</span>
+      </div>
+      <button class="btn" id="switchRoleBtn" data-translate="switchRole">Switch Role</button>
+      <div class="muted">v3.0.0 • <span id="deviceLabel">Desktop</span></div>
+    </div>
+  </aside>
+
+  <div class="main-area">
+    <!-- Role selection -->
+    <section class="section active" id="section-role">
+      <div class="tab-content">
+        <div class="container">
+          <h1 class="title" data-translate="selectRoleTitle">Select Your Role</h1>
+          <div class="cards">
+            <article class="card" data-target="driver">
+              <div class="card-icon">🚌</div>
+              <div>
+                <h3 data-translate="driverTitle">Driver/Conductor</h3>
+                <p data-translate="driverDesc">Real-time GPS tracking with markers and route management</p>
+              </div>
+            </article>
+            <article class="card" data-target="passenger">
+              <div class="card-icon">👥</div>
+              <div>
+                <h3 data-translate="passengerTitle">Passenger</h3>
+                <p data-translate="passengerDesc">Live bus tracking with location markers and arrival notifications</p>
+              </div>
+            </article>
+            <article class="card" data-target="admin">
+              <div class="card-icon">⚙️</div>
+              <div>
+                <h3 data-translate="adminTitle">Admin Dashboard</h3>
+                <p data-translate="adminDesc">Fleet management with live bus markers and system analytics</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Driver Section -->
+    <section class="section" id="section-driver">
+      <div id="auth-driver" class="tab-content">
+        <div class="container">
+          <h1 class="title" data-translate="driverLogin">Driver/Conductor Login</h1>
+          <div class="auth-card">
+            <div class="tabs">
+              <button class="tab active" data-auth-tab="login-driver" data-translate="login">Login</button>
+              <button class="tab" data-auth-tab="register-driver" data-translate="register">Register</button>
+            </div>
+            <div class="row" id="login-driver">
+              <div class="field"><label data-translate="phone">Phone</label><input id="drvLoginPhone" data-translate-placeholder="enterPhone" placeholder="Enter phone number" inputmode="numeric"/></div>
+              <div class="field"><label data-translate="password">Password</label><input id="drvLoginPass" data-translate-placeholder="enterPassword" placeholder="Enter password" type="password"/></div>
+            </div>
+            <div class="row" id="register-driver" style="display:none">
+              <div class="field"><label data-translate="fullName">Full Name</label><input id="drvRegName" data-translate-placeholder="enterFullName" placeholder="Enter full name"/></div>
+              <div class="field"><label data-translate="phone">Phone</label><input id="drvRegPhone" data-translate-placeholder="enterPhone" placeholder="Enter phone number" inputmode="numeric"/></div>
+              <div class="field"><label data-translate="password">Password</label><input id="drvRegPass" data-translate-placeholder="createPassword" placeholder="Create password" type="password"/></div>
+              <div class="field"><label data-translate="licenseNumber">License Number</label><input id="drvRegLicense" data-translate-placeholder="enterLicense" placeholder="Enter license number"/></div>
+            </div>
+            <div class="row otp-row" id="driver-otp-row">
+              <div class="field"><label data-translate="otp">OTP</label><input id="drvOtp" data-translate-placeholder="sixDigitOTP" placeholder="6-digit OTP" maxlength="6" inputmode="numeric"/></div>
+            </div>
+            <div class="actions">
+              <button class="btn" id="btnDrvAuth" data-translate="continue">Continue</button>
+              <button class="btn ghost" id="btnDrvVerify" style="display:none" data-translate="verifyOTP">Verify OTP</button>
+            </div>
+            <p class="muted" id="drvAuthMsg"></p>
+          </div>
+        </div>
+      </div>
+      
+      <div id="dash-driver" style="display:none">
+        <div class="main-tabs">
+          <button class="main-tab active" data-tab="driver-dashboard" data-translate="dashboard">📊 Dashboard</button>
+          <button class="main-tab" data-tab="driver-map" data-translate="liveMap">🗺️ Live Map</button>
+          <button class="main-tab" data-tab="driver-routes" data-translate="myRoutes">🛣️ My Routes</button>
+          <button class="main-tab" data-tab="driver-alerts" data-translate="alerts">🚨 Alerts</button>
+        </div>
+        
+        <div class="tab-panel active" id="driver-dashboard">
+          <div class="tab-content">
+            <div class="container">
+              <div id="driverAlertBanner" class="alert-banner">
+                <span class="alert-icon">⚠️</span>
+                <span data-translate="gpsAccuracyLow">GPS accuracy is low. Move to an open area for better tracking.</span>
+                <button onclick="hideAlert('driverAlertBanner')" style="background:none;border:none;color:#fff;font-size:16px;margin-left:auto;cursor:pointer">&times;</button>
+              </div>
+              
+              <div class="title" data-translate="driverDashboard">Driver Dashboard</div>
+              
+              <div class="panel">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+                  <h3 style="margin:0" data-translate="gpsTrackingStatus">GPS Tracking Status</h3>
+                  <div class="gps-accuracy accuracy-excellent" id="gpsAccuracy">
+                    <span>●</span>
+                    <span data-translate="ready">Ready</span>
+                  </div>
+                </div>
+                <div class="actions">
+                  <button class="btn success" id="btnStartGPS" data-translate="startGPS">🛰️ Start GPS</button>
+                  <button class="btn danger" id="btnStopGPS" data-translate="stopGPS">⏹️ Stop GPS</button>
+                  <button class="btn ghost" id="btnRecalibrate" data-translate="recalibrate">🎯 Recalibrate</button>
+                </div>
+                <p class="muted" id="driverStatus" data-translate="gpsReady">GPS Ready - Click Start GPS to begin tracking</p>
+                <div style="margin-top:8px;font-size:12px;color:var(--muted)">
+                  <div data-translate="current">📍 Current: <span id="driverLocation">--</span></div>
+                  <div data-translate="heading">🧭 Heading: <span id="driverHeading">--</span></div>
+                  <div data-translate="speed">⚡ Speed: <span id="driverSpeed">--</span></div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <h3 style="margin:0 0 12px 0" data-translate="todayRoutes">Today's Assigned Routes</h3>
+                <div id="driverRoutes" class="cards"></div>
+              </div>
+
+              <div class="panel">
+                <h3 style="margin:0 0 12px 0" data-translate="quickActions">Quick Actions</h3>
+                <div class="actions">
+                  <button class="btn warning" onclick="emergencyAlert()" data-translate="emergencyAlert">🚨 Emergency Alert</button>
+                  <button class="btn info" onclick="notifyPassengers()" data-translate="notifyPassengers">📢 Notify Passengers</button>
+                  <button class="btn ghost" onclick="reportIssue()" data-translate="reportIssue">🛠️ Report Issue</button>
+                  <button class="btn ghost" onclick="updateETA()" data-translate="updateETA">🕐 Update ETA</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="tab-panel" id="driver-map">
+          <div class="map-full-container">
+            <div class="map-container">
+              <div id="driverMapContainer"></div>
+              <div class="map-loading" id="driverMapLoading">
+                <div class="spinner"></div>
+                <div style="margin-top:8px" data-translate="loadingDriverMap">Loading Driver Map...</div>
+              </div>
+              <div class="map-controls">
+                <button class="map-btn" onclick="centerOnDriver()" data-translate="myLocation">📍</button>
+                <button class="map-btn" onclick="toggleTraffic()" data-translate="traffic">🚦</button>
+                <button class="map-btn" onclick="toggleRouteView()" data-translate="route">🛣️</button>
+                <button class="map-btn" onclick="togglePassengerView()" data-translate="passengers">👥</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="tab-panel" id="driver-routes">
+          <div class="tab-content">
+            <div class="container">
+              <div class="title" data-translate="routesSchedules">My Routes & Schedules</div>
+              <div id="detailedRoutes"></div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="tab-panel" id="driver-alerts">
+          <div class="tab-content">
+            <div class="container">
+              <div class="title" data-translate="alertsNotifications">Alerts & Notifications</div>
+              <div id="driverAlertsList"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div style="position:fixed;bottom:20px;right:20px;z-index:1000">
+        <button class="btn ghost" id="btnDrvLogout" style="display:none" data-translate="logout">Logout</button>
+      </div>
+    </section>
+
+    <!-- Passenger Section -->
+    <section class="section" id="section-passenger">
+      <div id="auth-passenger" class="tab-content">
+        <div class="container">
+          <h1 class="title" data-translate="passengerLogin">Passenger Login</h1>
+          <div class="auth-card">
+            <div class="tabs">
+              <button class="tab active" data-auth-tab="login-passenger" data-translate="login">Login</button>
+              <button class="tab" data-auth-tab="register-passenger" data-translate="register">Register</button>
+            </div>
+            <div class="row" id="login-passenger">
+              <div class="field"><label data-translate="phone">Phone</label><input id="psgLoginPhone" data-translate-placeholder="enterPhone" placeholder="Enter phone number" inputmode="numeric"/></div>
+              <div class="field"><label data-translate="password">Password</label><input id="psgLoginPass" data-translate-placeholder="enterPassword" placeholder="Enter password" type="password"/></div>
+            </div>
+            <div class="row" id="register-passenger" style="display:none">
+              <div class="field"><label data-translate="fullName">Full Name</label><input id="psgRegName" data-translate-placeholder="enterFullName" placeholder="Enter full name"/></div>
+              <div class="field"><label data-translate="phone">Phone</label><input id="psgRegPhone" data-translate-placeholder="enterPhone" placeholder="Enter phone number" inputmode="numeric"/></div>
+              <div class="field"><label data-translate="password">Password</label><input id="psgRegPass" data-translate-placeholder="createPassword" placeholder="Create password" type="password"/></div>
+              <div class="field"><label data-translate="email">Email</label><input id="psgRegEmail" data-translate-placeholder="enterEmail" placeholder="Enter email address" type="email"/></div>
+            </div>
+            <div class="row otp-row" id="passenger-otp-row">
+              <div class="field"><label data-translate="otp">OTP</label><input id="psgOtp" data-translate-placeholder="sixDigitOTP" placeholder="6-digit OTP" maxlength="6" inputmode="numeric"/></div>
+            </div>
+            <div class="actions">
+              <button class="btn" id="btnPsgAuth" data-translate="continue">Continue</button>
+              <button class="btn ghost" id="btnPsgVerify" style="display:none" data-translate="verifyOTP">Verify OTP</button>
+            </div>
+            <p class="muted" id="psgAuthMsg"></p>
+          </div>
+        </div>
+      </div>
+      
+      <div id="dash-passenger" style="display:none">
+        <div class="main-tabs">
+          <button class="main-tab active" data-tab="passenger-search" data-translate="findBuses">🔍 Find Buses</button>
+          <button class="main-tab" data-tab="passenger-map" data-translate="liveTrack">🗺️ Live Track</button>
+          <button class="main-tab" data-tab="passenger-nearby" data-translate="nearby">📍 Nearby</button>
+          <button class="main-tab" data-tab="passenger-history" data-translate="myTrips">📊 My Trips</button>
+        </div>
+        
+        <div class="tab-panel active" id="passenger-search">
+          <div class="tab-content">
+            <div class="container">
+              <div class="title" data-translate="findYourBus">🚌 Find Your Bus</div>
+              
+              <div class="panel">
+                <div class="row">
+                  <div class="field">
+                    <label data-translate="fromLocation">From Location</label>
+                    <div class="search-container">
+                      <input id="fromLocation" class="search-input" data-translate-placeholder="enterPickupLocation" placeholder="Enter pickup location"/>
+                      <div id="fromAutocomplete" class="autocomplete-dropdown"></div>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label data-translate="toDestination">To Destination</label>
+                    <div class="search-container">
+                      <input id="toLocation" class="search-input" data-translate-placeholder="enterDestination" placeholder="Enter destination"/>
+                      <div id="toAutocomplete" class="autocomplete-dropdown"></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="actions">
+                  <button class="btn" id="searchBusesBtn" data-translate="searchBuses">🔍 Search Buses</button>
+                  <button class="btn ghost" id="clearSearchBtn" data-translate="clear">Clear</button>
+                </div>
+              </div>
+
+              <div id="busResults" class="bus-results">
+                <div class="title" data-translate="availableBuses">Available Buses</div>
+                <div id="busResultsList"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="tab-panel" id="passenger-map">
+          <div class="map-full-container">
+            <div class="map-container">
+              <div id="passengerMapContainer"></div>
+              <div class="map-loading" id="passengerMapLoading">
+                <div class="spinner"></div>
+                <div style="margin-top:8px" data-translate="loadingTrackingMap">Loading Live Tracking Map...</div>
+              </div>
+              <div class="map-controls">
+                <button class="map-btn" onclick="centerOnUser()" data-translate="myLocation">📍</button>
+                <button class="map-btn" onclick="findNearbyStops()" data-translate="busStops">🚌</button>
+                <button class="map-btn" onclick="trackSelectedBus()" data-translate="trackBus">👁️</button>
+                <button class="map-btn" onclick="shareLocation()" data-translate="share">📤</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="tab-panel" id="passenger-nearby">
+          <div class="tab-content">
+            <div class="container">
+              <div class="title" data-translate="nearbyServices">🗺️ Nearby Services</div>
+              <div class="panel">
+                <div class="actions">
+                  <button class="btn ghost" onclick="findNearby('bus_station')" data-translate="busStops">🚌 Bus Stops</button>
+                  <button class="btn ghost" onclick="findNearby('hospital')" data-translate="hospitals">🏥 Hospitals</button>
+                  <button class="btn ghost" onclick="findNearby('atm')" data-translate="atms">🏧 ATMs</button>
+                  <button class="btn ghost" onclick="findNearby('police')" data-translate="police">🚔 Police</button>
+                  <button class="btn ghost" onclick="findNearby('restaurant')" data-translate="restaurants">🍽️ Restaurants</button>
+                  <button class="btn ghost" onclick="findNearby('gas_station')" data-translate="petrol">⛽ Petrol</button>
+                </div>
+                <div id="nearbyResults" style="margin-top:16px"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="tab-panel" id="passenger-history">
+          <div class="tab-content">
+            <div class="container">
+              <div class="title" data-translate="myTripHistory">📊 My Trip History</div>
+              <div id="passengerHistory"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div style="position:fixed;bottom:20px;right:20px;z-index:1000">
+        <button class="btn ghost" id="btnPsgLogout" style="display:none" data-translate="logout">Logout</button>
+      </div>
+    </section>
+
+    <!-- Admin Section -->
+    <section class="section" id="section-admin">
+      <div id="auth-admin" class="tab-content">
+        <div class="container">
+          <h1 class="title" data-translate="adminLogin">Admin Dashboard Login</h1>
+          <div class="auth-card">
+            <div class="tabs">
+              <button class="tab active" data-auth-tab="login-admin" data-translate="login">Login</button>
+            </div>
+            <div class="row" id="login-admin">
+              <div class="field"><label data-translate="adminId">Admin ID</label><input id="admLoginId" data-translate-placeholder="enterAdminId" placeholder="Enter admin ID"/></div>
+              <div class="field"><label data-translate="password">Password</label><input id="admLoginPass" data-translate-placeholder="enterPassword" placeholder="Enter password" type="password"/></div>
+            </div>
+            <div class="actions">
+              <button class="btn" id="btnAdmLogin" data-translate="login">Login</button>
+            </div>
+            <p class="muted" id="admAuthMsg"></p>
+          </div>
+        </div>
+      </div>
+      
+      <div id="dash-admin" style="display:none">
+        <div class="main-tabs">
+          <button class="main-tab active" data-tab="admin-fleet" data-translate="fleet">🚌 Fleet</button>
+          <button class="main-tab" data-tab="admin-tracking" data-translate="liveTracking">📡 Live Tracking</button>
+          <button class="main-tab" data-tab="admin-routes" data-translate="routes">🛣️ Routes</button>
+          <button class="main-tab" data-tab="admin-analytics" data-translate="analytics">📊 Analytics</button>
+        </div>
+        
+        <div class="tab-panel active" id="admin-fleet">
+          <div class="tab-content">
+            <div class="container">
+              <div class="title" data-translate="fleetManagement">🚌 Fleet Management</div>
+              <div class="panel">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+                  <h3 style="margin:0" data-translate="busFleetOverview">Bus Fleet Overview</h3>
+                  <button class="btn" onclick="addNewBus()" data-translate="addNewBus">+ Add New Bus</button>
+                </div>
+                <div id="busFleet" class="bus-grid"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="tab-panel" id="admin-tracking">
+          <div class="map-full-container">
+            <div class="map-container">
+              <div id="adminMapContainer"></div>
+              <div class="map-loading" id="adminMapLoading">
+                <div class="spinner"></div>
+                <div style="margin-top:8px" data-translate="loadingFleetMap">Loading Fleet Tracking Map...</div>
+              </div>
+              <div class="map-controls">
+                <button class="map-btn" onclick="refreshAllBuses()" data-translate="refresh">🔄</button>
+                <button class="map-btn" onclick="toggleHeatmap()" data-translate="heatmap">🔥</button>
+                <button class="map-btn" onclick="toggleGeofences()" data-translate="geofences">⭕</button>
+                <button class="map-btn" onclick="exportData()" data-translate="export">💾</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="tab-panel" id="admin-routes">
+          <div class="tab-content">
+            <div class="container">
+              <div class="title" data-translate="routeManagement">🛣️ Route Management</div>
+              <div class="panel">
+                <div class="actions">
+                  <button class="btn" onclick="createNewRoute()" data-translate="createRoute">+ Create Route</button>
+                  <button class="btn ghost" onclick="optimizeAllRoutes()" data-translate="optimizeAll">🚀 Optimize All</button>
+                  <button class="btn ghost" onclick="manageStops()" data-translate="manageStops">🚏 Manage Stops</button>
+                  <button class="btn ghost" onclick="scheduleManagement()" data-translate="schedules">📅 Schedules</button>
+                </div>
+                <div id="routesList" style="margin-top:16px"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="tab-panel" id="admin-analytics">
+          <div class="tab-content">
+            <div class="container">
+              <div class="title" data-translate="systemAnalytics">📊 System Analytics</div>
+              <div class="panel">
+                <div id="analyticsContent">
+                  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px">
+                    <div style="background:var(--brand-50);padding:16px;border-radius:12px;text-align:center">
+                      <div style="font-size:24px;font-weight:700;color:var(--brand)" id="activeBusCount">--</div>
+                      <div style="font-size:12px;color:var(--muted)" data-translate="activeBuses">Active Buses</div>
+                    </div>
+                    <div style="background:var(--success);color:#fff;padding:16px;border-radius:12px;text-align:center">
+                      <div style="font-size:24px;font-weight:700" id="onTimePerformance">--%</div>
+                      <div style="font-size:12px;opacity:0.9" data-translate="onTimePerformance">On-Time Performance</div>
+                    </div>
+                    <div style="background:var(--info);color:#fff;padding:16px;border-radius:12px;text-align:center">
+                      <div style="font-size:24px;font-weight:700" id="totalPassengers">--</div>
+                      <div style="font-size:12px;opacity:0.9" data-translate="dailyPassengers">Daily Passengers</div>
+                    </div>
+                    <div style="background:var(--warning);color:#fff;padding:16px;border-radius:12px;text-align:center">
+                      <div style="font-size:24px;font-weight:700" id="avgAccuracy">--</div>
+                      <div style="font-size:12px;opacity:0.9" data-translate="avgGPSAccuracy">Avg GPS Accuracy</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div style="position:fixed;bottom:20px;right:20px;z-index:1000">
+        <button class="btn ghost" id="btnAdmLogout" style="display:none" data-translate="logout">Logout</button>
+      </div>
+    </section>
+
+    <!-- Home -->
+    <section class="section" id="section-home">
+      <div class="tab-content">
+        <div class="container">
+          <h1 class="title" data-translate="welcomeTitle">Welcome to BusTracker Pro</h1>
+          <div class="panel">
+            <p data-translate="welcomeDesc">Professional real-time bus tracking and management system with advanced GPS markers, backend integration, and live updates.</p>
+            <div style="margin-top:16px">
+              <h4 data-translate="productionFeatures">Production Features:</h4>
+              <ul style="margin-top:8px">
+                <li data-translate="feature1">🛰️ High-accuracy GPS tracking with real-time markers</li>
+                <li data-translate="feature2">🔄 Backend API integration for all operations</li>
+                <li data-translate="feature3">⭕ Advanced geofencing and automated alerts</li>
+                <li data-translate="feature4">📊 Real-time analytics and reporting</li>
+                <li data-translate="feature5">🚨 Emergency alert and notification system</li>
+                <li data-translate="feature6">📱 Progressive Web App with offline support</li>
+                <li data-translate="feature7">🗺️ Interactive maps with bus and passenger markers</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- Notification Container -->
+<div class="notification-container" id="notificationContainer"></div>
+
+<!-- JavaScript -->
+<script src="script.js"></script>
+</body>
+</html>
